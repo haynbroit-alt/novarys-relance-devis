@@ -1,0 +1,481 @@
+{
+  "name": "NOVARYS - Demo 3 - Reponses clients et arret des relances (artisans)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "r1",
+      "name": "Lancer la demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "fichier_suivi",
+              "value": "/workspace/offre-niche/demos/resultats/demo1-suivi-apres.csv",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "fichier_reponses",
+              "value": "/workspace/offre-niche/demos/data/reponses-demo-fictives.csv",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "artisan_nom",
+              "value": "Julien Durand",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "artisan_email",
+              "value": "artisan-demo@example.com",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "expediteur",
+              "value": "devis@durand-plomberie-demo.example.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "r2",
+      "name": "Parametres",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $json.fichier_suivi }}",
+        "options": {}
+      },
+      "id": "r3",
+      "name": "Lire le suivi",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        400,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {}
+      },
+      "id": "r4",
+      "name": "Suivi des devis",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        600,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $('Parametres').first().json.fichier_reponses }}",
+        "options": {}
+      },
+      "id": "r5",
+      "name": "Lire le fichier des reponses",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        800,
+        200
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {}
+      },
+      "id": "r6",
+      "name": "Lire les reponses",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        1000,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const unbom = (o) => { const r = {}; for (const k of Object.keys(o)) r[k.replace(/^﻿/, '')] = o[k]; return r; };\n// NOVARYS - Demo 3 : traitement des reponses clients et mise a jour du suivi des devis\n// Entrees : le journal des devis (demo 1) et les reponses recues par e-mail.\n// Regle : toute reponse humaine arrete les relances de ce devis. Un accuse d'absence ne compte pas comme une reponse.\nconst norm = (s) => String(s ?? '').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\nconst suivi = $('Suivi des devis').all().map(i => unbom(i.json));\nconst parEmail = new Map();\nfor (const d of suivi) { const e = norm(d.email); if (e) { if (!parEmail.has(e)) parEmail.set(e, []); parEmail.get(e).push(d); } }\nconst parId = new Map(suivi.map(d => [d.devis_id, d]));\nconst regles = [\n  ['desinscription', ['stop', 'desinscri', 'ne souhaite plus', 'ne plus recevoir', 'supprimez']],\n  ['refus', ['autre entreprise', 'trop cher', 'pas interesse', 'ne donnerons pas suite', 'refusons', 'annule']],\n  ['absence_auto', ['absence du bureau', 'absent jusqu', 'reponse automatique', 'automatic reply', 'out of office']],\n  ['accepte', ['d\\'accord pour le devis', 'c\\'est d\\'accord', 'devis signe', 'je signe', 'je vous renvoie le devis signe', 'je valide', 'bon pour accord']],\n  ['a_rappeler', ['rappel', 'question', 'toujours d\\'actualite', 'mettre le devis a jour', 'interesse']],\n];\nconst out = [];\nfor (const item of $('Lire les reponses').all()) {\n  const r = unbom(item.json);\n  const email = norm(r.email);\n  const texte = norm(r.sujet + ' ' + r.message);\n  const idSujet = (String(r.sujet + ' ' + r.message).match(/D-\\d{4}-\\d{4}/) || [''])[0];\n  let devis = null, lien = '';\n  if (email && parEmail.has(email)) {\n    const cands = parEmail.get(email).filter(d => !['clos', 'doublon_ignore'].includes(d.action));\n    devis = cands[0] || parEmail.get(email)[0]; lien = 'adresse e-mail';\n  } else if (idSujet && parId.has(idSujet)) { devis = parId.get(idSujet); lien = 'numero de devis dans le sujet'; }\n  let intention = 'autre';\n  for (const [k, mots] of regles) { if (mots.some(m => texte.includes(norm(m)) || (m === 'stop' && texte === 'stop'))) { intention = k; break; } }\n  let nouveau = '', suite = '';\n  if (!devis) { nouveau = 'a_verifier'; suite = 'expediteur non rattache a un devis : a lire a la main'; }\n  else if (intention === 'absence_auto') { nouveau = devis.statut; suite = 'reponse automatique d\\'absence : les relances continuent'; }\n  else if (intention === 'desinscription') { nouveau = 'opposition'; suite = 'le client ne veut plus etre relance : relances arretees definitivement'; }\n  else if (intention === 'refus') { nouveau = 'perdu'; suite = 'refus : relances arretees, devis classe perdu'; }\n  else if (intention === 'accepte') { nouveau = 'accepte_a_confirmer'; suite = 'accord du client : relances arretees, a rappeler pour planifier'; }\n  else { nouveau = 'repondu'; suite = 'le client a repondu : relances arretees, a lire et rappeler'; }\n  if (devis && intention !== 'absence_auto') { devis.statut = nouveau; devis.date_reponse_client = String(r.recu_le).slice(0, 10); }\n  out.push({ json: { de: r.de, email: r.email, sujet: r.sujet, message: r.message, recu_le: r.recu_le, devis_id: devis ? devis.devis_id : '', rattache_par: lien, intention, nouveau_statut: nouveau, suite } });\n}\n// stocke le suivi mis a jour pour le noeud d'ecriture\n$execution.customData?.set?.('x', 'y');\nreturn out;"
+      },
+      "id": "r7",
+      "name": "Analyser chaque reponse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const reps = $('Analyser chaque reponse').all().map(i => i.json);\nconst cfg = $('Parametres').first().json;\nconst c = {};\nfor (const r of reps) c[r.intention] = (c[r.intention] || 0) + 1;\nconst arretees = reps.filter(r => r.devis_id && r.intention !== 'absence_auto').length;\nconst chauds = reps.filter(r => ['accepte', 'a_rappeler', 'autre'].includes(r.intention) && r.devis_id);\nconst verif = reps.filter(r => !r.devis_id);\nconst l = (r) => '- ' + (r.devis_id || '?') + ' | ' + r.de + ' | ' + r.message + ' | ' + r.suite;\nconst texte = ['Bonjour ' + cfg.artisan_nom + ',', '',\n 'Reponses recues : ' + reps.length,\n 'Relances arretees grace a une reponse : ' + arretees,\n '', 'A RAPPELER (' + chauds.length + ') :', ...(chauds.length ? chauds.map(l) : ['- aucune']),\n '', 'NON RATTACHEES A UN DEVIS (' + verif.length + ') :', ...(verif.length ? verif.map(l) : ['- aucune']),\n '', 'NOVARYS - suivi des reponses aux devis'].join('\\n');\nreturn [{ json: { reponses_lues: reps.length, intentions: c, relances_arretees: arretees, a_rappeler: chauds.length, non_rattachees: verif.length, sujet_alerte: 'Reponses a vos devis : ' + chauds.length + ' client(s) a rappeler', texte_alerte: texte } }];"
+      },
+      "id": "r8",
+      "name": "Faire le bilan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Parametres').first().json.expediteur }}",
+        "toEmail": "={{ $('Parametres').first().json.artisan_email }}",
+        "subject": "={{ $json.sujet_alerte }}",
+        "emailFormat": "text",
+        "text": "={{ $json.texte_alerte }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "r9",
+      "name": "Alerter l'artisan",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1640,
+        120
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "mVXnsYFuAYXdLjBL",
+          "name": "SMTP local demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $('Faire le bilan').first().json }];"
+      },
+      "id": "r10",
+      "name": "Bilan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1860,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "options": {
+          "format": true
+        }
+      },
+      "id": "r11",
+      "name": "Bilan en fichier",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2080,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/workspace/offre-niche/demos/resultats/demo3-bilan.json",
+        "options": {}
+      },
+      "id": "r12",
+      "name": "Ecrire le bilan",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2300,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const unbom = (o) => { const r = {}; for (const k of Object.keys(o)) r[k.replace(/^﻿/, '')] = o[k]; return r; };\n// Suivi mis a jour : statut et date de reponse, reutilisable par la demo 1 le lendemain.\nconst suivi = $('Suivi des devis').all().map(i => unbom(i.json));\nconst reps = $('Analyser chaque reponse').all().map(i => i.json);\nfor (const rep of reps) {\n  if (!rep.devis_id || rep.intention === 'absence_auto' || rep.nouveau_statut === 'a_verifier') continue;\n  const d = suivi.find(x => x.devis_id === rep.devis_id);\n  if (d) { d.statut = rep.nouveau_statut; d.date_reponse_client = String(rep.recu_le).slice(0, 10); }\n}\nreturn suivi.map(d => ({ json: { devis_id: d.devis_id, prenom: d.prenom, nom: d.nom, email: d.email, chantier: d.chantier, montant_ht: d.montant_ht, date_envoi: d.date_envoi, statut: d.statut, nb_relances: d.nb_relances, date_reponse_client: d.date_reponse_client } }));"
+      },
+      "id": "r13",
+      "name": "Mettre a jour le suivi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {}
+      },
+      "id": "r14",
+      "name": "Suivi en CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1640,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/workspace/offre-niche/demos/resultats/demo3-suivi-mis-a-jour.csv",
+        "options": {}
+      },
+      "id": "r15",
+      "name": "Ecrire le suivi",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1860,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Analyser chaque reponse').all().map(i => ({ json: i.json }));"
+      },
+      "id": "r16",
+      "name": "Journal des reponses",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {}
+      },
+      "id": "r17",
+      "name": "Journal en CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1640,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/workspace/offre-niche/demos/resultats/demo3-journal.csv",
+        "options": {}
+      },
+      "id": "r18",
+      "name": "Ecrire le journal",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1860,
+        500
+      ]
+    }
+  ],
+  "connections": {
+    "Lancer la demo": {
+      "main": [
+        [
+          {
+            "node": "Parametres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parametres": {
+      "main": [
+        [
+          {
+            "node": "Lire le suivi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire le suivi": {
+      "main": [
+        [
+          {
+            "node": "Suivi des devis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suivi des devis": {
+      "main": [
+        [
+          {
+            "node": "Lire le fichier des reponses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire le fichier des reponses": {
+      "main": [
+        [
+          {
+            "node": "Lire les reponses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire les reponses": {
+      "main": [
+        [
+          {
+            "node": "Analyser chaque reponse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyser chaque reponse": {
+      "main": [
+        [
+          {
+            "node": "Faire le bilan",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Mettre a jour le suivi",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Journal des reponses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Faire le bilan": {
+      "main": [
+        [
+          {
+            "node": "Alerter l'artisan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alerter l'artisan": {
+      "main": [
+        [
+          {
+            "node": "Bilan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bilan": {
+      "main": [
+        [
+          {
+            "node": "Bilan en fichier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bilan en fichier": {
+      "main": [
+        [
+          {
+            "node": "Ecrire le bilan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mettre a jour le suivi": {
+      "main": [
+        [
+          {
+            "node": "Suivi en CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suivi en CSV": {
+      "main": [
+        [
+          {
+            "node": "Ecrire le suivi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Journal des reponses": {
+      "main": [
+        [
+          {
+            "node": "Journal en CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Journal en CSV": {
+      "main": [
+        [
+          {
+            "node": "Ecrire le journal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "novarysDemo3Reponses"
+}

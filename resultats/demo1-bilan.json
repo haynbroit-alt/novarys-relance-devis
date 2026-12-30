@@ -1,0 +1,22 @@
+[
+  {
+    "date_reference": "2026-12-30",
+    "devis_lus": 61,
+    "decisions": {
+      "aucune": 10,
+      "relance": 24,
+      "clos": 10,
+      "alerte_reponse": 5,
+      "reactivation": 8,
+      "a_verifier": 3,
+      "doublon_ignore": 1
+    },
+    "relances_envoyees": 24,
+    "reactivations": 8,
+    "alertes_reponse": 5,
+    "a_verifier": 3,
+    "montant_ht_relance_ou_reactive": 153220,
+    "sujet_alerte": "Vos devis du 2026-12-30 : 5 client(s) a rappeler, 32 relance(s) envoyee(s)",
+    "texte_alerte": "Bonjour Julien Durand,\n\nVoici le point sur vos devis au 2026-12-30.\n\nDevis lus : 61\nRelances envoyees aujourd'hui : 24 (relance 1 : 10, relance 2 : 9, relance 3 : 5)\nDevis anciens reactives : 8\n\nCLIENTS QUI ONT REPONDU, A RAPPELER (5) :\n- D-2026-0137 | Julie Moreau | Remplacement chaudiere gaz | 1 250 EUR HT | le client a repondu le 2026-12-29 : relances arretees, a rappeler\n- D-2026-0138 | Ines Garnier | Mise aux normes tableau electrique | 480 EUR HT | le client a repondu le 2026-12-29 : relances arretees, a rappeler\n- D-2026-0139 | Lea Bernard | Remplacement chauffe-eau 200 L | 2 400 EUR HT | le client a repondu le 2026-12-29 : relances arretees, a rappeler\n- D-2026-0140 | Camille Lambert | Remplacement chauffe-eau 200 L | 2 400 EUR HT | le client a repondu le 2026-12-27 : relances arretees, a rappeler\n- D-2026-0141 | Julien Francois | Mise aux normes tableau electrique | 480 EUR HT | le client a repondu le 2026-12-29 : relances arretees, a rappeler\n\nLIGNES A VERIFIER (3) :\n- D-2026-0150 | Julie Moreau | Renovation salle de bain | 2 400 EUR HT | e-mail client manquant ou invalide : relance non envoyee\n- D-2026-0151 | Lucas Girard | Recherche de fuite sous evier | 3 650 EUR HT | e-mail client manquant ou invalide : relance non envoyee\n- D-2026-0161 | Hugo Moreau | Remplacement chaudiere gaz | 890 EUR HT | date d'envoi illisible : 12/2026\n\nMontant HT des devis relances ou reactives aujourd'hui : 153 220 EUR HT\n\nNOVARYS - relance automatique des devis"
+  }
+]

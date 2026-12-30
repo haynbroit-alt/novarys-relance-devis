@@ -1,0 +1,584 @@
+{
+  "name": "NOVARYS - Demo 1 - Relance automatique des devis (artisans)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "n1",
+      "name": "Lancer la demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "date_reference",
+              "value": "2026-12-30",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "fichier_devis",
+              "value": "/workspace/offre-niche/demos/data/devis-demo-fictifs.csv",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "artisan_nom",
+              "value": "Julien Durand",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "artisan_entreprise",
+              "value": "Durand Plomberie Chauffage (entreprise fictive de demo)",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "artisan_telephone",
+              "value": "01 23 45 67 89",
+              "type": "string"
+            },
+            {
+              "id": "a6",
+              "name": "artisan_email",
+              "value": "artisan-demo@example.com",
+              "type": "string"
+            },
+            {
+              "id": "a7",
+              "name": "expediteur",
+              "value": "devis@durand-plomberie-demo.example.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "n2",
+      "name": "Parametres",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $json.fichier_devis }}",
+        "options": {}
+      },
+      "id": "n3",
+      "name": "Lire le fichier des devis",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {}
+      },
+      "id": "n4",
+      "name": "Lire le CSV",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// NOVARYS - Demo 1 : relance automatique des devis pour artisans\n// Entree : export CSV des devis (colonnes : devis_id, prenom, nom, email, chantier, montant_ht, date_envoi, statut, nb_relances, date_reponse_client)\n// Sortie : une ligne par devis avec l'action decidee. Regles fixes, sans IA, pour que chaque decision soit explicable.\n\nconst cfg = $('Parametres').first().json;\nconst today = cfg.date_reference ? new Date(cfg.date_reference + 'T12:00:00Z') : new Date();\nconst DAY = 86400000;\nconst seuils = [null, 3, 7, 14]; // relance 1 a J+3, relance 2 a J+7, relance 3 a J+14\n\nconst norm = (s) => String(s ?? '').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\nfunction parseDate(s) {\n  s = String(s ?? '').trim();\n  let m = s.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (m) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12));\n  m = s.match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/);\n  if (m) return new Date(Date.UTC(+m[3], +m[2] - 1, +m[1], 12));\n  return null;\n}\nconst euro = (n) => Number(n || 0).toLocaleString('fr-FR') + ' EUR HT';\nconst frDate = (d) => d.toLocaleDateString('fr-FR', { timeZone: 'UTC' });\n\nconst vus = new Set();\nconst out = [];\nfor (const item of $input.all()) {\n  const r = {}; for (const k of Object.keys(item.json)) r[k.replace(/^﻿/, '')] = item.json[k];\n  const id = String(r.devis_id ?? '').trim();\n  const statut = norm(r.statut);\n  const nb = parseInt(r.nb_relances || '0', 10) || 0;\n  const envoi = parseDate(r.date_envoi);\n  const reponse = String(r.date_reponse_client ?? '').trim();\n  const email = String(r.email ?? '').trim();\n  const base = { devis_id: id, client: (r.prenom + ' ' + r.nom).trim(), email, chantier: r.chantier, montant_ht: r.montant_ht, date_envoi: r.date_envoi, statut: r.statut, nb_relances: nb };\n\n  let action = 'aucune', motif = '', relance_no = '';\n  if (!id) { action = 'a_verifier'; motif = 'numero de devis manquant'; }\n  else if (vus.has(id)) { action = 'doublon_ignore'; motif = 'meme numero de devis deja traite dans ce fichier'; }\n  else if (!envoi) { action = 'a_verifier'; motif = 'date d\\'envoi illisible : ' + r.date_envoi; }\n  else {\n    vus.add(id);\n    const age = Math.round((today - envoi) / DAY);\n    base.jours_depuis_envoi = age;\n    if (['signe', 'accepte', 'perdu', 'refuse', 'annule', 'opposition', 'accepte_a_confirmer', 'repondu', 'reactive'].includes(statut)) { action = 'clos'; motif = 'devis ' + statut; }\n    else if (reponse) { action = 'alerte_reponse'; motif = 'le client a repondu le ' + reponse + ' : relances arretees, a rappeler'; }\n    else if (!['envoye', 'relance', 'sans_reponse', 'en_attente'].includes(statut)) { action = 'a_verifier'; motif = 'statut inconnu : ' + r.statut; }\n    else if (nb >= 3) {\n      if (age >= 30 && statut !== 'reactive') { action = 'reactivation'; motif = '3 relances faites, aucune reponse, devis de plus de 30 jours'; }\n      else { action = 'aucune'; motif = '3 relances deja faites'; }\n    }\n    else if (age >= seuils[nb + 1]) { action = 'relance'; relance_no = nb + 1; motif = 'J+' + age + ', relance ' + (nb + 1) + ' due'; }\n    else { action = 'aucune'; motif = 'prochaine relance a J+' + seuils[nb + 1]; }\n    if ((action === 'relance' || action === 'reactivation') && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) {\n      action = 'a_verifier'; motif = 'e-mail client manquant ou invalide : relance non envoyee';\n    }\n  }\n\n  const prenom = String(r.prenom ?? '').trim();\n  let sujet = '', texte = '';\n  if (action === 'relance') {\n    const corps = {\n      1: 'Je me permets de revenir vers vous au sujet du devis ' + id + ' pour : ' + r.chantier + '. Avez-vous pu en prendre connaissance ? Je reste disponible si vous avez des questions.',\n      2: 'Je reviens vers vous concernant le devis ' + id + ' (' + r.chantier + '). Si vous souhaitez ajuster certains points ou en discuter, je peux vous rappeler au moment qui vous arrange.',\n      3: 'Sans retour de votre part, je cloturerai le devis ' + id + ' (' + r.chantier + ') prochainement. Si votre projet est toujours d\\'actualite, il me suffit d\\'un mot pour le garder ouvert.',\n    };\n    sujet = (relance_no === 1 ? 'Votre devis ' : 'Votre devis ') + id + ' - ' + r.chantier;\n    texte = 'Bonjour ' + prenom + ',\\n\\n' + corps[relance_no] + '\\n\\nBien cordialement,\\n' + cfg.artisan_nom + '\\n' + cfg.artisan_entreprise + '\\n' + cfg.artisan_telephone + '\\n\\nSi vous ne souhaitez plus recevoir de nouvelles de ce devis, repondez STOP et nous arreterons les relances.';\n  } else if (action === 'reactivation') {\n    sujet = 'Votre projet : ' + r.chantier;\n    texte = 'Bonjour ' + prenom + ',\\n\\nVous nous aviez demande un devis pour : ' + r.chantier + ' (devis ' + id + ' du ' + frDate(envoi) + '). Votre projet est-il toujours d\\'actualite ? Si oui, je peux vous rappeler ou mettre le devis a jour.\\n\\nBien cordialement,\\n' + cfg.artisan_nom + '\\n' + cfg.artisan_entreprise + '\\n' + cfg.artisan_telephone + '\\n\\nSi vous ne souhaitez plus recevoir de nouvelles de ce devis, repondez STOP et nous arreterons les relances.';\n  }\n  out.push({ json: { ...base, action, relance_no, motif, sujet, texte } });\n}\nreturn out;"
+      },
+      "id": "n5",
+      "name": "Decider pour chaque devis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "relance",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "relance"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "reactivation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "reactivation"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "n6",
+      "name": "Relance, reactivation ou rien",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Parametres').first().json.expediteur }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.sujet }}",
+        "emailFormat": "text",
+        "text": "={{ $json.texte }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "n7",
+      "name": "Envoyer la relance au client",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1340,
+        160
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "mVXnsYFuAYXdLjBL",
+          "name": "SMTP local demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Parametres').first().json.expediteur }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.sujet }}",
+        "emailFormat": "text",
+        "text": "={{ $json.texte }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "n8",
+      "name": "Envoyer la reactivation au client",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1340,
+        320
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "mVXnsYFuAYXdLjBL",
+          "name": "SMTP local demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Bilan de l'execution : compte chaque decision et prepare l'alerte pour l'artisan.\nconst rows = $('Decider pour chaque devis').all().map(i => i.json);\nconst cfg = $('Parametres').first().json;\nconst count = {};\nfor (const r of rows) count[r.action] = (count[r.action] || 0) + 1;\nconst rel = rows.filter(r => r.action === 'relance');\nconst reac = rows.filter(r => r.action === 'reactivation');\nconst alertes = rows.filter(r => r.action === 'alerte_reponse');\nconst verif = rows.filter(r => r.action === 'a_verifier');\nconst montant = (l) => l.reduce((s, r) => s + (Number(r.montant_ht) || 0), 0);\nconst ligne = (r) => '- ' + r.devis_id + ' | ' + r.client + ' | ' + r.chantier + ' | ' + Number(r.montant_ht).toLocaleString('fr-FR') + ' EUR HT | ' + r.motif;\nconst texte = [\n  'Bonjour ' + cfg.artisan_nom + ',',\n  '',\n  'Voici le point sur vos devis au ' + cfg.date_reference + '.',\n  '',\n  'Devis lus : ' + rows.length,\n  'Relances envoyees aujourd\\'hui : ' + rel.length + ' (relance 1 : ' + rel.filter(r => r.relance_no === 1).length + ', relance 2 : ' + rel.filter(r => r.relance_no === 2).length + ', relance 3 : ' + rel.filter(r => r.relance_no === 3).length + ')',\n  'Devis anciens reactives : ' + reac.length,\n  '',\n  'CLIENTS QUI ONT REPONDU, A RAPPELER (' + alertes.length + ') :',\n  ...(alertes.length ? alertes.map(ligne) : ['- aucun']),\n  '',\n  'LIGNES A VERIFIER (' + verif.length + ') :',\n  ...(verif.length ? verif.map(ligne) : ['- aucune']),\n  '',\n  'Montant HT des devis relances ou reactives aujourd\\'hui : ' + montant(rel.concat(reac)).toLocaleString('fr-FR') + ' EUR HT',\n  '',\n  'NOVARYS - relance automatique des devis',\n].join('\\n');\nreturn [{ json: {\n  date_reference: cfg.date_reference,\n  devis_lus: rows.length,\n  decisions: count,\n  relances_envoyees: rel.length,\n  reactivations: reac.length,\n  alertes_reponse: alertes.length,\n  a_verifier: verif.length,\n  montant_ht_relance_ou_reactive: montant(rel.concat(reac)),\n  sujet_alerte: 'Vos devis du ' + cfg.date_reference + ' : ' + alertes.length + ' client(s) a rappeler, ' + (rel.length + reac.length) + ' relance(s) envoyee(s)',\n  texte_alerte: texte,\n} }];"
+      },
+      "id": "n9",
+      "name": "Faire le bilan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Parametres').first().json.expediteur }}",
+        "toEmail": "={{ $('Parametres').first().json.artisan_email }}",
+        "subject": "={{ $json.sujet_alerte }}",
+        "emailFormat": "text",
+        "text": "={{ $json.texte_alerte }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "n10",
+      "name": "Alerter l'artisan",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1560,
+        500
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "mVXnsYFuAYXdLjBL",
+          "name": "SMTP local demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $('Faire le bilan').first().json }];"
+      },
+      "id": "n11",
+      "name": "Bilan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1780,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "options": {
+          "format": true
+        }
+      },
+      "id": "n12",
+      "name": "Bilan en fichier",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2000,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/workspace/offre-niche/demos/resultats/demo1-bilan.json",
+        "options": {}
+      },
+      "id": "n13",
+      "name": "Ecrire le bilan",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2220,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Journal : une ligne par devis, avec la decision prise.\nreturn $('Decider pour chaque devis').all().map(i => ({ json: i.json }));"
+      },
+      "id": "n14",
+      "name": "Journal des decisions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {}
+      },
+      "id": "n15",
+      "name": "Journal en CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1780,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/workspace/offre-niche/demos/resultats/demo1-journal.csv",
+        "options": {}
+      },
+      "id": "n16",
+      "name": "Ecrire le journal",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Suivi apres execution : le nombre de relances augmente pour chaque relance envoyee,\n// et un devis reactive passe en statut reactive. Le fichier sert d'entree a l'execution suivante.\nconst rows = $('Decider pour chaque devis').all().map(i => i.json);\nconst src = $('Lire le CSV').all().map(i => { const r = {}; for (const k of Object.keys(i.json)) r[k.replace(/^﻿/, '')] = i.json[k]; return r; });\nreturn rows.map((d, idx) => {\n  const s = src[idx] || {};\n  let nb = parseInt(s.nb_relances || '0', 10) || 0;\n  let statut = String(s.statut ?? '').trim();\n  if (d.action === 'relance') { nb += 1; statut = 'relance'; }\n  if (d.action === 'reactivation') { statut = 'reactive'; }\n  return { json: { devis_id: s.devis_id ?? d.devis_id, prenom: s.prenom ?? '', nom: s.nom ?? '', email: s.email ?? '', chantier: s.chantier ?? '', montant_ht: s.montant_ht ?? '', date_envoi: s.date_envoi ?? '', statut, nb_relances: nb, date_reponse_client: s.date_reponse_client ?? '' } };\n});"
+      },
+      "id": "s1dem",
+      "name": "Suivi apres execution",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        860
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {}
+      },
+      "id": "s2dem",
+      "name": "Suivi en CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1780,
+        860
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/workspace/offre-niche/demos/resultats/demo1-suivi-apres.csv",
+        "options": {}
+      },
+      "id": "s3dem",
+      "name": "Ecrire le suivi",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        860
+      ]
+    }
+  ],
+  "connections": {
+    "Lancer la demo": {
+      "main": [
+        [
+          {
+            "node": "Parametres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parametres": {
+      "main": [
+        [
+          {
+            "node": "Lire le fichier des devis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire le fichier des devis": {
+      "main": [
+        [
+          {
+            "node": "Lire le CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire le CSV": {
+      "main": [
+        [
+          {
+            "node": "Decider pour chaque devis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decider pour chaque devis": {
+      "main": [
+        [
+          {
+            "node": "Relance, reactivation ou rien",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Relance, reactivation ou rien": {
+      "main": [
+        [
+          {
+            "node": "Envoyer la relance au client",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Envoyer la reactivation au client",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Faire le bilan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Faire le bilan": {
+      "main": [
+        [
+          {
+            "node": "Alerter l'artisan",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Journal des decisions",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Suivi apres execution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alerter l'artisan": {
+      "main": [
+        [
+          {
+            "node": "Bilan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bilan": {
+      "main": [
+        [
+          {
+            "node": "Bilan en fichier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bilan en fichier": {
+      "main": [
+        [
+          {
+            "node": "Ecrire le bilan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Journal des decisions": {
+      "main": [
+        [
+          {
+            "node": "Journal en CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Journal en CSV": {
+      "main": [
+        [
+          {
+            "node": "Ecrire le journal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suivi apres execution": {
+      "main": [
+        [
+          {
+            "node": "Suivi en CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suivi en CSV": {
+      "main": [
+        [
+          {
+            "node": "Ecrire le suivi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "novarysDemo1Relance"
+}

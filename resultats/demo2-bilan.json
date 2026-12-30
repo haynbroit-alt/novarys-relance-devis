@@ -1,0 +1,17 @@
+[
+  {
+    "demandes_lues": 18,
+    "categories": {
+      "urgente": 5,
+      "devis_a_preparer": 7,
+      "a_completer": 2,
+      "hors_zone": 2,
+      "hors_sujet": 1,
+      "doublon": 1
+    },
+    "urgentes": 5,
+    "reponses_auto": 13,
+    "sujet_alerte": "Demandes de devis : 5 urgente(s) sur 18",
+    "texte_alerte": "Bonjour Julien Durand,\n\nDemandes recues : 18\nUrgentes : 5 | Devis a preparer : 7 | Hors zone : 2 | A completer : 2 | Hors sujet : 1 | Doublons : 1\n\nURGENT, A RAPPELER EN PREMIER :\n- DEM-001 | Marie Lefevre | 06 00 00 00 01 | 69003 Lyon | Fuite d'eau sous l'evier de la cuisine, l'eau coule en continu | signe d'urgence : fuite, coule en continu\n- DEM-002 | Paul Girard | 06 00 00 00 02 | 69100 Villeurbanne | Ma chaudiere ne demarre plus, plus de chauffage ni d'eau chaude depuis ce matin | signe d'urgence : plus de chauffage\n- DEM-007 | Nadia Cherif | 06 00 00 00 07 | 69200 Venissieux | WC bouches, l'eau remonte | signe d'urgence : bouche, urgent\n- DEM-011 | Ines Garnier | 06 00 00 00 11 | 69500 Bron | Odeur de brule au niveau du tableau electrique | signe d'urgence : odeur de brule\n- DEM-016 | Camille Roy | 06 00 00 00 16 | 69300 Caluire | Degat des eaux, l'eau coule du plafond, j'ai coupe l'arrivee | signe d'urgence : degat des eaux, urgent\n\nA TRAITER A LA MAIN (coordonnees incompletes) :\n- DEM-005 | Claire Petit | sans coordonnees | 69007 Lyon | Changer deux robinets | ni e-mail valide ni telephone\n- DEM-009 | Emma Blanc | 06 00 00 00 09 | 69003 Lyon | Installation d'une pompe a chaleur air-eau pour une maison de 120 m2 | demande complete dans la zone\n- DEM-018 | Julie Fontaine | 06 00 00 00 18 | 69006 Lyon |  | description des travaux vide\n\nNOVARYS - tri des demandes de devis"
+  }
+]

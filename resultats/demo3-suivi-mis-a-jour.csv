@@ -1,0 +1,62 @@
+﻿devis_id,prenom,nom,email,chantier,montant_ht,date_envoi,statut,nb_relances,date_reponse_client
+D-2026-0101,Lea,Blanc,lea.blanc@example.com,Installation borne de recharge,480,2026-12-29,envoye,0,
+D-2026-0102,Yann,Marchand,yann.marchand@example.com,Debouchage colonne,4800,2026-12-29,envoye,0,
+D-2026-0103,Romain,Mercier,romain.mercier@example.com,Remplacement chaudiere gaz,890,2026-12-30,envoye,0,
+D-2026-0104,Antoine,Bernard,antoine.bernard@example.com,Adoucisseur d'eau,9500,2026-12-28,envoye,0,
+D-2026-0105,Sarah,Lambert,sarah.lambert@example.com,Reparation fuite toiture terrasse,4800,2026-12-30,envoye,0,
+D-2026-0106,Lucas,Lambert,lucas.lambert@example.com,Installation borne de recharge,9500,2026-12-29,envoye,0,
+D-2026-0107,Claire,Fontaine,claire.fontaine@example.com,Debouchage colonne,2400,2026-12-24,accepte_a_confirmer,1,2026-12-30
+D-2026-0108,Nadia,Dupont,nadia.dupont@example.com,Mise aux normes tableau electrique,9500,2026-12-27,repondu,1,2026-12-30
+D-2026-0109,Ines,Moreau,ines.moreau@example.com,Adoucisseur d'eau,12800,2026-12-25,perdu,1,2026-12-30
+D-2026-0110,Mehdi,Faure,mehdi.faure@example.com,Creation WC suspendu,1250,2026-12-25,opposition,1,2026-12-30
+D-2026-0111,Ines,Dupont,ines.dupont@example.com,Installation borne de recharge,1890,2026-12-26,repondu,1,2026-12-30
+D-2026-0112,Karim,Chevalier,karim.chevalier@example.com,Pose radiateurs,480,2026-12-26,repondu,1,2026-12-30
+D-2026-0113,Thomas,Roux,thomas.roux@example.com,Installation pompe a chaleur air-eau,1890,2026-12-26,relance,1,
+D-2026-0114,Lucas,Bernard,lucas.bernard@example.com,Installation borne de recharge,12800,2026-12-17,opposition,2,2026-12-30
+D-2026-0115,Julien,Girard,julien.girard@example.com,Renovation salle de bain,890,2026-12-23,relance,2,
+D-2026-0116,Julien,Bonnet,julien.bonnet@example.com,Reparation fuite toiture terrasse,6200,2026-12-23,repondu,2,2026-12-30
+D-2026-0117,Pierre,Marchand,pierre.marchand@example.com,Creation WC suspendu,4800,2026-12-20,perdu,2,2026-12-30
+D-2026-0118,Marie,Mercier,marie.mercier@example.com,Mise aux normes tableau electrique,3650,2026-12-23,accepte_a_confirmer,2,2026-12-30
+D-2026-0119,Nadia,Garnier,nadia.garnier@example.com,Creation WC suspendu,4800,2026-12-12,relance,3,
+D-2026-0120,Julien,Perrin,julien.perrin@example.com,Pose radiateurs,1890,2026-12-10,relance,3,
+D-2026-0121,Yann,Blanc,yann.blanc@example.com,Entretien chaudiere + desembouage,4800,2026-12-12,relance,3,
+D-2026-0122,Emma,Lambert,emma.lambert@example.com,Debouchage colonne,480,2026-12-12,relance,3,
+D-2026-0123,Yann,Marchand,yann.marchand@example.com,Pose radiateurs,4800,2026-12-25,relance,1,
+D-2026-0124,Yann,Faure,yann.faure@example.com,Pose radiateurs,890,2026-12-19,relance,2,
+D-2026-0125,Sarah,Faure,sarah.faure@example.com,Mise aux normes tableau electrique,4800,2026-12-22,relance,2,
+D-2026-0126,Yann,Faure,yann.faure@example.com,Mise aux normes tableau electrique,1250,2026-12-19,relance,2,
+D-2026-0127,Marie,Chevalier,marie.chevalier@example.com,Remplacement chauffe-eau 200 L,2400,2026-12-24,signe,0,
+D-2026-0128,Sarah,Girard,sarah.girard@example.com,Installation borne de recharge,1890,2026-11-27,signe,2,
+D-2026-0129,Mehdi,Lambert,mehdi.lambert@example.com,Debouchage colonne,3650,2026-12-15,signe,1,
+D-2026-0130,Marie,Blanc,marie.blanc@example.com,Remplacement chauffe-eau 200 L,9500,2026-12-03,signe,1,
+D-2026-0131,Karim,Dubois,karim.dubois@example.com,Pose radiateurs,12800,2026-11-26,signe,0,
+D-2026-0132,Camille,Robin,camille.robin@example.com,Remplacement chaudiere gaz,480,2026-12-10,signe,1,
+D-2026-0133,Hugo,Laurent,hugo.laurent@example.com,Entretien chaudiere + desembouage,1890,2026-12-09,perdu,3,
+D-2026-0134,Yann,Roux,yann.roux@example.com,Mise aux normes tableau electrique,9500,2026-12-07,perdu,2,
+D-2026-0135,Lea,Mercier,lea.mercier@example.com,Renovation salle de bain,2400,2026-12-21,perdu,1,
+D-2026-0136,Antoine,Dubois,antoine.dubois@example.com,Reparation fuite toiture terrasse,12800,2026-12-14,perdu,0,
+D-2026-0137,Julie,Moreau,julie.moreau@example.com,Remplacement chaudiere gaz,1250,2026-12-10,relance,2,2026-12-29
+D-2026-0138,Ines,Garnier,ines.garnier@example.com,Mise aux normes tableau electrique,480,2026-12-18,relance,2,2026-12-29
+D-2026-0139,Lea,Bernard,lea.bernard@example.com,Remplacement chauffe-eau 200 L,2400,2026-12-18,relance,2,2026-12-29
+D-2026-0140,Camille,Lambert,camille.lambert@example.com,Remplacement chauffe-eau 200 L,2400,2026-12-22,relance,2,2026-12-27
+D-2026-0141,Julien,Francois,julien.francois@example.com,Mise aux normes tableau electrique,480,2026-12-21,relance,1,2026-12-29
+D-2026-0142,Romain,Bonnet,romain.bonnet@example.com,Entretien chaudiere + desembouage,2400,2026-10-16,reactive,3,
+D-2026-0143,Sarah,Chevalier,sarah.chevalier@example.com,Remplacement robinetterie,480,2026-11-01,reactive,3,
+D-2026-0144,Chloe,Fontaine,chloe.fontaine@example.com,Creation WC suspendu,480,2026-10-17,reactive,3,
+D-2026-0145,Sophie,Marchand,sophie.marchand@example.com,Installation borne de recharge,4800,2026-09-30,reactive,3,
+D-2026-0146,Ines,Fontaine,ines.fontaine@example.com,Renovation salle de bain,3650,2026-09-15,reactive,3,
+D-2026-0147,Antoine,Roux,antoine.roux@example.com,Creation WC suspendu,2400,2026-11-01,reactive,3,
+D-2026-0148,Julie,Lambert,julie.lambert@example.com,Recherche de fuite sous evier,9500,2026-10-11,reactive,3,
+D-2026-0149,Julie,Bonnet,julie.bonnet@example.com,Remplacement robinetterie,12800,2026-10-31,reactive,3,
+D-2026-0150,Julie,Moreau,,Renovation salle de bain,2400,2026-12-18,envoye,0,
+D-2026-0151,Lucas,Girard,,Recherche de fuite sous evier,3650,2026-12-19,envoye,0,
+D-2026-0152,Mehdi,Lambert,mehdi.lambert@example.com,Installation pompe a chaleur air-eau,12800,2026-12-04,relance,3,
+D-2026-0153,Pierre,Roux,pierre.roux@example.com,Renovation salle de bain,1890,2026-12-10,relance,3,
+D-2026-0154,Lucas,Bernard,lucas.bernard@example.com,Mise aux normes tableau electrique,3650,2026-12-06,relance,3,
+D-2026-0155,Emma,Garnier,emma.garnier@example.com,Renovation salle de bain,9500,2026-12-27,relance,1,
+D-2026-0156,Marie,Martin,marie.martin@example.com,Remplacement chaudiere gaz,9500,2026-12-23,relance,2,
+D-2026-0157,Emma,Perrin,emma.perrin@example.com,Reparation fuite toiture terrasse,9500,2026-12-16,relance,3,
+D-2026-0158,Mehdi,Lambert,mehdi.lambert@example.com,Renovation salle de bain,9500,2026-12-20,relance,1,
+D-2026-0159,Marie,Chevalier,marie.chevalier@example.com,Adoucisseur d'eau,1250,2026-12-21,relance,1,
+D-2026-0159,Marie,Chevalier,marie.chevalier@example.com,Adoucisseur d'eau,1250,2026-12-21,envoye,0,
+D-2026-0161,Hugo,Moreau,hugo.moreau@example.com,Remplacement chaudiere gaz,890,12/2026,envoye,0,

@@ -1,0 +1,489 @@
+{
+  "name": "NOVARYS - Demo 2 - Tri des demandes de devis entrantes (artisans)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d1",
+      "name": "Lancer la demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "fichier_demandes",
+              "value": "/workspace/offre-niche/demos/data/demandes-demo-fictives.json",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "codes_postaux_zone",
+              "value": "69001,69002,69003,69004,69005,69006,69007,69008,69009,69100,69200,69300,69500",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "artisan_nom",
+              "value": "Julien Durand",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "artisan_entreprise_court",
+              "value": "Durand Plomberie Chauffage",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "artisan_telephone",
+              "value": "01 23 45 67 89",
+              "type": "string"
+            },
+            {
+              "id": "a6",
+              "name": "artisan_email",
+              "value": "artisan-demo@example.com",
+              "type": "string"
+            },
+            {
+              "id": "a7",
+              "name": "expediteur",
+              "value": "contact@durand-plomberie-demo.example.com",
+              "type": "string"
+            },
+            {
+              "id": "a8",
+              "name": "delai_reponse",
+              "value": "24 heures ouvrees",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d2",
+      "name": "Parametres",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $json.fichier_demandes }}",
+        "options": {}
+      },
+      "id": "d3",
+      "name": "Lire les demandes",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "id": "d4",
+      "name": "Lire le JSON",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json.data ?? $input.first().json; return (Array.isArray(d) ? d : [d]).map(x => ({ json: x }));"
+      },
+      "id": "d5",
+      "name": "Une ligne par demande",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// NOVARYS - Demo 2 : tri des demandes de devis entrantes d'un artisan\n// Regles fixes et lisibles (pas d'IA) : urgence, zone d'intervention, coordonnees, doublons, hors sujet.\nconst cfg = $('Parametres').first().json;\nconst zone = cfg.codes_postaux_zone.split(',').map(s => s.trim());\nconst norm = (s) => String(s ?? '').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\nconst urgences = ['fuite', 'coule en continu', 'degat des eaux', 'bouche', 'plus de chauffage', 'plus d\\'eau chaude', 'odeur de brule', 'urgent', 'inond'];\nconst horsSujet = ['stage', 'candidature', 'recrutement', 'cv ', 'demarchage'];\nconst vus = new Set();\nconst out = [];\nfor (const item of $input.all()) {\n  const r = item.json;\n  const texte = norm(r.type_travaux + ' ' + r.description + ' ' + r.delai_souhaite);\n  const cp = (String(r.ville ?? '').match(/\\b\\d{5}\\b/) || [''])[0];\n  const email = String(r.email ?? '').trim();\n  const tel = String(r.telephone ?? '').trim();\n  const emailOk = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email);\n  const cle = norm(email || tel) + '|' + norm(r.description);\n  let cat, motif;\n  if (vus.has(cle)) { cat = 'doublon'; motif = 'meme demande deja recue'; }\n  else if (horsSujet.some(k => texte.includes(k))) { cat = 'hors_sujet'; motif = 'ne concerne pas une demande de travaux'; }\n  else if (!norm(r.description)) { cat = 'a_completer'; motif = 'description des travaux vide'; }\n  else if (!emailOk && !tel) { cat = 'a_completer'; motif = 'ni e-mail valide ni telephone'; }\n  else if (cp && !zone.includes(cp)) { cat = 'hors_zone'; motif = 'code postal ' + cp + ' hors zone d\\'intervention'; }\n  else if (urgences.some(k => texte.includes(norm(k))) && !/goutte a goutte|legerement|petite fuite/.test(texte)) { cat = 'urgente'; motif = 'signe d\\'urgence : ' + urgences.filter(k => texte.includes(norm(k))).join(', '); }\n  else { cat = 'devis_a_preparer'; motif = 'demande complete dans la zone'; }\n  if (cat !== 'doublon') vus.add(cle);\n  const prenom = String(r.nom ?? '').trim().split(' ')[0];\n  let sujet = '', texteRep = '';\n  if (emailOk && cat === 'urgente') {\n    sujet = 'Votre demande urgente - ' + cfg.artisan_entreprise_court;\n    texteRep = 'Bonjour ' + prenom + ',\\n\\nNous avons bien recu votre demande : ' + r.description + '.\\nNous la traitons en priorite et nous vous rappelons au ' + (tel || 'numero indique') + ' dans les meilleurs delais.\\n\\n' + cfg.artisan_nom + '\\n' + cfg.artisan_entreprise_court + '\\n' + cfg.artisan_telephone;\n  } else if (emailOk && cat === 'devis_a_preparer') {\n    sujet = 'Votre demande de devis - ' + cfg.artisan_entreprise_court;\n    texteRep = 'Bonjour ' + prenom + ',\\n\\nMerci pour votre demande : ' + r.description + '.\\nNous revenons vers vous sous ' + cfg.delai_reponse + ' pour convenir d\\'une visite ou vous envoyer un devis.\\n\\n' + cfg.artisan_nom + '\\n' + cfg.artisan_entreprise_court + '\\n' + cfg.artisan_telephone;\n  } else if (emailOk && cat === 'hors_zone') {\n    sujet = 'Votre demande - ' + cfg.artisan_entreprise_court;\n    texteRep = 'Bonjour ' + prenom + ',\\n\\nMerci pour votre demande. Votre commune ne fait malheureusement pas partie de notre zone d\\'intervention, nous ne pourrons donc pas y donner suite.\\n\\n' + cfg.artisan_nom + '\\n' + cfg.artisan_entreprise_court;\n  }\n  out.push({ json: { demande_id: r.demande_id, nom: r.nom, email, telephone: tel, ville: r.ville, type_travaux: r.type_travaux, description: r.description, delai_souhaite: r.delai_souhaite, categorie: cat, motif, reponse_auto: texteRep ? 'oui' : 'non', sujet, texte: texteRep } });\n}\nreturn out;"
+      },
+      "id": "d6",
+      "name": "Classer chaque demande",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.reponse_auto }}",
+                    "rightValue": "oui",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "repondre"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "d7",
+      "name": "Reponse automatique ?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Parametres').first().json.expediteur }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.sujet }}",
+        "emailFormat": "text",
+        "text": "={{ $json.texte }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d8",
+      "name": "Accuser reception au client",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1540,
+        180
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "mVXnsYFuAYXdLjBL",
+          "name": "SMTP local demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $('Classer chaque demande').all().map(i => i.json);\nconst cfg = $('Parametres').first().json;\nconst count = {};\nfor (const r of rows) count[r.categorie] = (count[r.categorie] || 0) + 1;\nconst urg = rows.filter(r => r.categorie === 'urgente');\nconst rappel = rows.filter(r => ['a_completer'].includes(r.categorie) || (r.reponse_auto === 'non' && ['urgente','devis_a_preparer'].includes(r.categorie)));\nconst l = (r) => '- ' + r.demande_id + ' | ' + r.nom + ' | ' + (r.telephone || r.email || 'sans coordonnees') + ' | ' + r.ville + ' | ' + r.description + ' | ' + r.motif;\nconst texte = [\n  'Bonjour ' + cfg.artisan_nom + ',', '',\n  'Demandes recues : ' + rows.length,\n  'Urgentes : ' + (count.urgente || 0) + ' | Devis a preparer : ' + (count.devis_a_preparer || 0) + ' | Hors zone : ' + (count.hors_zone || 0) + ' | A completer : ' + (count.a_completer || 0) + ' | Hors sujet : ' + (count.hors_sujet || 0) + ' | Doublons : ' + (count.doublon || 0),\n  '', 'URGENT, A RAPPELER EN PREMIER :', ...(urg.length ? urg.map(l) : ['- aucune']),\n  '', 'A TRAITER A LA MAIN (coordonnees incompletes) :', ...(rappel.length ? rappel.map(l) : ['- aucune']),\n  '', 'NOVARYS - tri des demandes de devis',\n].join('\\n');\nreturn [{ json: { demandes_lues: rows.length, categories: count, urgentes: urg.length, reponses_auto: rows.filter(r => r.reponse_auto === 'oui').length, sujet_alerte: 'Demandes de devis : ' + urg.length + ' urgente(s) sur ' + rows.length, texte_alerte: texte } }];"
+      },
+      "id": "d9",
+      "name": "Faire le bilan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Parametres').first().json.expediteur }}",
+        "toEmail": "={{ $('Parametres').first().json.artisan_email }}",
+        "subject": "={{ $json.sujet_alerte }}",
+        "emailFormat": "text",
+        "text": "={{ $json.texte_alerte }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d10",
+      "name": "Alerter l'artisan",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1760,
+        420
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "mVXnsYFuAYXdLjBL",
+          "name": "SMTP local demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $('Faire le bilan').first().json }];"
+      },
+      "id": "d11",
+      "name": "Bilan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "options": {
+          "format": true
+        }
+      },
+      "id": "d12",
+      "name": "Bilan en fichier",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/workspace/offre-niche/demos/resultats/demo2-bilan.json",
+        "options": {}
+      },
+      "id": "d13",
+      "name": "Ecrire le bilan",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Classer chaque demande').all().map(i => ({ json: i.json }));"
+      },
+      "id": "d14",
+      "name": "Journal des demandes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {}
+      },
+      "id": "d15",
+      "name": "Journal en CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1980,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/workspace/offre-niche/demos/resultats/demo2-journal.csv",
+        "options": {}
+      },
+      "id": "d16",
+      "name": "Ecrire le journal",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        600
+      ]
+    }
+  ],
+  "connections": {
+    "Lancer la demo": {
+      "main": [
+        [
+          {
+            "node": "Parametres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parametres": {
+      "main": [
+        [
+          {
+            "node": "Lire les demandes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire les demandes": {
+      "main": [
+        [
+          {
+            "node": "Lire le JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire le JSON": {
+      "main": [
+        [
+          {
+            "node": "Une ligne par demande",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Une ligne par demande": {
+      "main": [
+        [
+          {
+            "node": "Classer chaque demande",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classer chaque demande": {
+      "main": [
+        [
+          {
+            "node": "Reponse automatique ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reponse automatique ?": {
+      "main": [
+        [
+          {
+            "node": "Accuser reception au client",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Faire le bilan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Faire le bilan": {
+      "main": [
+        [
+          {
+            "node": "Alerter l'artisan",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Journal des demandes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alerter l'artisan": {
+      "main": [
+        [
+          {
+            "node": "Bilan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bilan": {
+      "main": [
+        [
+          {
+            "node": "Bilan en fichier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bilan en fichier": {
+      "main": [
+        [
+          {
+            "node": "Ecrire le bilan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Journal des demandes": {
+      "main": [
+        [
+          {
+            "node": "Journal en CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Journal en CSV": {
+      "main": [
+        [
+          {
+            "node": "Ecrire le journal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "novarysDemo2Demandes"
+}

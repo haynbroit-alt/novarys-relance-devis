@@ -1,0 +1,200 @@
+[
+ {
+  "demande_id": "DEM-001",
+  "nom": "Marie Lefevre",
+  "email": "marie.lefevre@example.com",
+  "telephone": "06 00 00 00 01",
+  "ville": "69003 Lyon",
+  "type_travaux": "fuite",
+  "description": "Fuite d'eau sous l'evier de la cuisine, l'eau coule en continu",
+  "delai_souhaite": "des que possible",
+  "recue_le": "2026-12-30T07:07:00"
+ },
+ {
+  "demande_id": "DEM-002",
+  "nom": "Paul Girard",
+  "email": "paul.girard@example.com",
+  "telephone": "06 00 00 00 02",
+  "ville": "69100 Villeurbanne",
+  "type_travaux": "chauffage",
+  "description": "Ma chaudiere ne demarre plus, plus de chauffage ni d'eau chaude depuis ce matin",
+  "delai_souhaite": "aujourd'hui",
+  "recue_le": "2026-12-30T08:14:00"
+ },
+ {
+  "demande_id": "DEM-003",
+  "nom": "Sophie Marchand",
+  "email": "sophie.marchand@example.com",
+  "telephone": "",
+  "ville": "69006 Lyon",
+  "type_travaux": "salle de bain",
+  "description": "Je souhaite refaire ma salle de bain, douche a l'italienne et meuble vasque",
+  "delai_souhaite": "dans 2 mois",
+  "recue_le": "2026-12-30T08:21:00"
+ },
+ {
+  "demande_id": "DEM-004",
+  "nom": "Karim Benali",
+  "email": "karim.benali@example.com",
+  "telephone": "06 00 00 00 04",
+  "ville": "69300 Caluire",
+  "type_travaux": "chauffe-eau",
+  "description": "Remplacement d'un chauffe-eau electrique de 200 litres qui fuit legerement",
+  "delai_souhaite": "cette semaine",
+  "recue_le": "2026-12-30T09:28:00"
+ },
+ {
+  "demande_id": "DEM-005",
+  "nom": "Claire Petit",
+  "email": "",
+  "telephone": "",
+  "ville": "69007 Lyon",
+  "type_travaux": "robinetterie",
+  "description": "Changer deux robinets",
+  "delai_souhaite": "pas presse",
+  "recue_le": "2026-12-30T09:35:00"
+ },
+ {
+  "demande_id": "DEM-006",
+  "nom": "Thomas Roux",
+  "email": "thomas.roux@example.com",
+  "telephone": "06 00 00 00 06",
+  "ville": "75011 Paris",
+  "type_travaux": "fuite",
+  "description": "Fuite au plafond de la salle de bain",
+  "delai_souhaite": "cette semaine",
+  "recue_le": "2026-12-30T10:42:00"
+ },
+ {
+  "demande_id": "DEM-007",
+  "nom": "Nadia Cherif",
+  "email": "nadia.cherif@example.com",
+  "telephone": "06 00 00 00 07",
+  "ville": "69200 Venissieux",
+  "type_travaux": "debouchage",
+  "description": "WC bouches, l'eau remonte",
+  "delai_souhaite": "urgent",
+  "recue_le": "2026-12-30T10:49:00"
+ },
+ {
+  "demande_id": "DEM-008",
+  "nom": "Lucas Faure",
+  "email": "lucas.faure@example.com",
+  "telephone": "06 00 00 00 08",
+  "ville": "69100 Villeurbanne",
+  "type_travaux": "autre",
+  "description": "Bonjour, je cherche un stage pour mon fils en bac pro",
+  "delai_souhaite": " ",
+  "recue_le": "2026-12-30T11:56:00"
+ },
+ {
+  "demande_id": "DEM-009",
+  "nom": "Emma Blanc",
+  "email": "pas-un-email",
+  "telephone": "06 00 00 00 09",
+  "ville": "69003 Lyon",
+  "type_travaux": "pompe a chaleur",
+  "description": "Installation d'une pompe a chaleur air-eau pour une maison de 120 m2",
+  "delai_souhaite": "au printemps",
+  "recue_le": "2026-12-30T11:03:00"
+ },
+ {
+  "demande_id": "DEM-010",
+  "nom": "Hugo Lambert",
+  "email": "hugo.lambert@example.com",
+  "telephone": "06 00 00 00 10",
+  "ville": "69008 Lyon",
+  "type_travaux": "entretien",
+  "description": "Entretien annuel de la chaudiere gaz",
+  "delai_souhaite": "janvier",
+  "recue_le": "2026-12-30T12:10:00"
+ },
+ {
+  "demande_id": "DEM-011",
+  "nom": "Ines Garnier",
+  "email": "ines.garnier@example.com",
+  "telephone": "06 00 00 00 11",
+  "ville": "69500 Bron",
+  "type_travaux": "electricite",
+  "description": "Odeur de brule au niveau du tableau electrique",
+  "delai_souhaite": "maintenant",
+  "recue_le": "2026-12-30T12:17:00"
+ },
+ {
+  "demande_id": "DEM-012",
+  "nom": "Paul Girard",
+  "email": "paul.girard@example.com",
+  "telephone": "06 00 00 00 02",
+  "ville": "69100 Villeurbanne",
+  "type_travaux": "chauffage",
+  "description": "Ma chaudiere ne demarre plus, plus de chauffage ni d'eau chaude depuis ce matin",
+  "delai_souhaite": "aujourd'hui",
+  "recue_le": "2026-12-30T13:24:00"
+ },
+ {
+  "demande_id": "DEM-013",
+  "nom": "Antoine Moreau",
+  "email": "antoine.moreau@example.com",
+  "telephone": "06 00 00 00 13",
+  "ville": "69009 Lyon",
+  "type_travaux": "salle de bain",
+  "description": "Devis pour remplacer la baignoire par une douche, je compare plusieurs artisans",
+  "delai_souhaite": "dans le mois",
+  "recue_le": "2026-12-30T13:31:00"
+ },
+ {
+  "demande_id": "DEM-014",
+  "nom": "Sarah Cohen",
+  "email": "sarah.cohen@example.com",
+  "telephone": "06 00 00 00 14",
+  "ville": "69100 Villeurbanne",
+  "type_travaux": "fuite",
+  "description": "Petite fuite au niveau du robinet de la cuisine, goutte a goutte",
+  "delai_souhaite": "quand vous pouvez",
+  "recue_le": "2026-12-30T14:38:00"
+ },
+ {
+  "demande_id": "DEM-015",
+  "nom": "Mehdi Amrani",
+  "email": "mehdi.amrani@example.com",
+  "telephone": "06 00 00 00 15",
+  "ville": "38000 Grenoble",
+  "type_travaux": "chauffage",
+  "description": "Remplacement chaudiere",
+  "delai_souhaite": "ce mois-ci",
+  "recue_le": "2026-12-30T14:45:00"
+ },
+ {
+  "demande_id": "DEM-016",
+  "nom": "Camille Roy",
+  "email": "camille.roy@example.com",
+  "telephone": "06 00 00 00 16",
+  "ville": "69300 Caluire",
+  "type_travaux": "degat des eaux",
+  "description": "Degat des eaux, l'eau coule du plafond, j'ai coupe l'arrivee",
+  "delai_souhaite": "urgent",
+  "recue_le": "2026-12-30T15:52:00"
+ },
+ {
+  "demande_id": "DEM-017",
+  "nom": "Nicolas Perrin",
+  "email": "nicolas.perrin@example.com",
+  "telephone": "",
+  "ville": "69003 Lyon",
+  "type_travaux": "adoucisseur",
+  "description": "Installation d'un adoucisseur",
+  "delai_souhaite": "pas de delai",
+  "recue_le": "2026-12-30T15:59:00"
+ },
+ {
+  "demande_id": "DEM-018",
+  "nom": "Julie Fontaine",
+  "email": "julie.fontaine@example.com",
+  "telephone": "06 00 00 00 18",
+  "ville": "69006 Lyon",
+  "type_travaux": "autre",
+  "description": "",
+  "delai_souhaite": "",
+  "recue_le": "2026-12-30T16:06:00"
+ }
+]

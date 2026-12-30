@@ -1,0 +1,106 @@
+﻿demande_id,nom,email,telephone,ville,type_travaux,description,delai_souhaite,categorie,motif,reponse_auto,sujet,texte
+DEM-001,Marie Lefevre,marie.lefevre@example.com,06 00 00 00 01,69003 Lyon,fuite,"Fuite d'eau sous l'evier de la cuisine, l'eau coule en continu",des que possible,urgente,"signe d'urgence : fuite, coule en continu",oui,Votre demande urgente - Durand Plomberie Chauffage,"Bonjour Marie,
+
+Nous avons bien recu votre demande : Fuite d'eau sous l'evier de la cuisine, l'eau coule en continu.
+Nous la traitons en priorite et nous vous rappelons au 06 00 00 00 01 dans les meilleurs delais.
+
+Julien Durand
+Durand Plomberie Chauffage
+01 23 45 67 89"
+DEM-002,Paul Girard,paul.girard@example.com,06 00 00 00 02,69100 Villeurbanne,chauffage,"Ma chaudiere ne demarre plus, plus de chauffage ni d'eau chaude depuis ce matin",aujourd'hui,urgente,signe d'urgence : plus de chauffage,oui,Votre demande urgente - Durand Plomberie Chauffage,"Bonjour Paul,
+
+Nous avons bien recu votre demande : Ma chaudiere ne demarre plus, plus de chauffage ni d'eau chaude depuis ce matin.
+Nous la traitons en priorite et nous vous rappelons au 06 00 00 00 02 dans les meilleurs delais.
+
+Julien Durand
+Durand Plomberie Chauffage
+01 23 45 67 89"
+DEM-003,Sophie Marchand,sophie.marchand@example.com,,69006 Lyon,salle de bain,"Je souhaite refaire ma salle de bain, douche a l'italienne et meuble vasque",dans 2 mois,devis_a_preparer,demande complete dans la zone,oui,Votre demande de devis - Durand Plomberie Chauffage,"Bonjour Sophie,
+
+Merci pour votre demande : Je souhaite refaire ma salle de bain, douche a l'italienne et meuble vasque.
+Nous revenons vers vous sous 24 heures ouvrees pour convenir d'une visite ou vous envoyer un devis.
+
+Julien Durand
+Durand Plomberie Chauffage
+01 23 45 67 89"
+DEM-004,Karim Benali,karim.benali@example.com,06 00 00 00 04,69300 Caluire,chauffe-eau,Remplacement d'un chauffe-eau electrique de 200 litres qui fuit legerement,cette semaine,devis_a_preparer,demande complete dans la zone,oui,Votre demande de devis - Durand Plomberie Chauffage,"Bonjour Karim,
+
+Merci pour votre demande : Remplacement d'un chauffe-eau electrique de 200 litres qui fuit legerement.
+Nous revenons vers vous sous 24 heures ouvrees pour convenir d'une visite ou vous envoyer un devis.
+
+Julien Durand
+Durand Plomberie Chauffage
+01 23 45 67 89"
+DEM-005,Claire Petit,,,69007 Lyon,robinetterie,Changer deux robinets,pas presse,a_completer,ni e-mail valide ni telephone,non,,
+DEM-006,Thomas Roux,thomas.roux@example.com,06 00 00 00 06,75011 Paris,fuite,Fuite au plafond de la salle de bain,cette semaine,hors_zone,code postal 75011 hors zone d'intervention,oui,Votre demande - Durand Plomberie Chauffage,"Bonjour Thomas,
+
+Merci pour votre demande. Votre commune ne fait malheureusement pas partie de notre zone d'intervention, nous ne pourrons donc pas y donner suite.
+
+Julien Durand
+Durand Plomberie Chauffage"
+DEM-007,Nadia Cherif,nadia.cherif@example.com,06 00 00 00 07,69200 Venissieux,debouchage,"WC bouches, l'eau remonte",urgent,urgente,"signe d'urgence : bouche, urgent",oui,Votre demande urgente - Durand Plomberie Chauffage,"Bonjour Nadia,
+
+Nous avons bien recu votre demande : WC bouches, l'eau remonte.
+Nous la traitons en priorite et nous vous rappelons au 06 00 00 00 07 dans les meilleurs delais.
+
+Julien Durand
+Durand Plomberie Chauffage
+01 23 45 67 89"
+DEM-008,Lucas Faure,lucas.faure@example.com,06 00 00 00 08,69100 Villeurbanne,autre,"Bonjour, je cherche un stage pour mon fils en bac pro", ,hors_sujet,ne concerne pas une demande de travaux,non,,
+DEM-009,Emma Blanc,pas-un-email,06 00 00 00 09,69003 Lyon,pompe a chaleur,Installation d'une pompe a chaleur air-eau pour une maison de 120 m2,au printemps,devis_a_preparer,demande complete dans la zone,non,,
+DEM-010,Hugo Lambert,hugo.lambert@example.com,06 00 00 00 10,69008 Lyon,entretien,Entretien annuel de la chaudiere gaz,janvier,devis_a_preparer,demande complete dans la zone,oui,Votre demande de devis - Durand Plomberie Chauffage,"Bonjour Hugo,
+
+Merci pour votre demande : Entretien annuel de la chaudiere gaz.
+Nous revenons vers vous sous 24 heures ouvrees pour convenir d'une visite ou vous envoyer un devis.
+
+Julien Durand
+Durand Plomberie Chauffage
+01 23 45 67 89"
+DEM-011,Ines Garnier,ines.garnier@example.com,06 00 00 00 11,69500 Bron,electricite,Odeur de brule au niveau du tableau electrique,maintenant,urgente,signe d'urgence : odeur de brule,oui,Votre demande urgente - Durand Plomberie Chauffage,"Bonjour Ines,
+
+Nous avons bien recu votre demande : Odeur de brule au niveau du tableau electrique.
+Nous la traitons en priorite et nous vous rappelons au 06 00 00 00 11 dans les meilleurs delais.
+
+Julien Durand
+Durand Plomberie Chauffage
+01 23 45 67 89"
+DEM-012,Paul Girard,paul.girard@example.com,06 00 00 00 02,69100 Villeurbanne,chauffage,"Ma chaudiere ne demarre plus, plus de chauffage ni d'eau chaude depuis ce matin",aujourd'hui,doublon,meme demande deja recue,non,,
+DEM-013,Antoine Moreau,antoine.moreau@example.com,06 00 00 00 13,69009 Lyon,salle de bain,"Devis pour remplacer la baignoire par une douche, je compare plusieurs artisans",dans le mois,devis_a_preparer,demande complete dans la zone,oui,Votre demande de devis - Durand Plomberie Chauffage,"Bonjour Antoine,
+
+Merci pour votre demande : Devis pour remplacer la baignoire par une douche, je compare plusieurs artisans.
+Nous revenons vers vous sous 24 heures ouvrees pour convenir d'une visite ou vous envoyer un devis.
+
+Julien Durand
+Durand Plomberie Chauffage
+01 23 45 67 89"
+DEM-014,Sarah Cohen,sarah.cohen@example.com,06 00 00 00 14,69100 Villeurbanne,fuite,"Petite fuite au niveau du robinet de la cuisine, goutte a goutte",quand vous pouvez,devis_a_preparer,demande complete dans la zone,oui,Votre demande de devis - Durand Plomberie Chauffage,"Bonjour Sarah,
+
+Merci pour votre demande : Petite fuite au niveau du robinet de la cuisine, goutte a goutte.
+Nous revenons vers vous sous 24 heures ouvrees pour convenir d'une visite ou vous envoyer un devis.
+
+Julien Durand
+Durand Plomberie Chauffage
+01 23 45 67 89"
+DEM-015,Mehdi Amrani,mehdi.amrani@example.com,06 00 00 00 15,38000 Grenoble,chauffage,Remplacement chaudiere,ce mois-ci,hors_zone,code postal 38000 hors zone d'intervention,oui,Votre demande - Durand Plomberie Chauffage,"Bonjour Mehdi,
+
+Merci pour votre demande. Votre commune ne fait malheureusement pas partie de notre zone d'intervention, nous ne pourrons donc pas y donner suite.
+
+Julien Durand
+Durand Plomberie Chauffage"
+DEM-016,Camille Roy,camille.roy@example.com,06 00 00 00 16,69300 Caluire,degat des eaux,"Degat des eaux, l'eau coule du plafond, j'ai coupe l'arrivee",urgent,urgente,"signe d'urgence : degat des eaux, urgent",oui,Votre demande urgente - Durand Plomberie Chauffage,"Bonjour Camille,
+
+Nous avons bien recu votre demande : Degat des eaux, l'eau coule du plafond, j'ai coupe l'arrivee.
+Nous la traitons en priorite et nous vous rappelons au 06 00 00 00 16 dans les meilleurs delais.
+
+Julien Durand
+Durand Plomberie Chauffage
+01 23 45 67 89"
+DEM-017,Nicolas Perrin,nicolas.perrin@example.com,,69003 Lyon,adoucisseur,Installation d'un adoucisseur,pas de delai,devis_a_preparer,demande complete dans la zone,oui,Votre demande de devis - Durand Plomberie Chauffage,"Bonjour Nicolas,
+
+Merci pour votre demande : Installation d'un adoucisseur.
+Nous revenons vers vous sous 24 heures ouvrees pour convenir d'une visite ou vous envoyer un devis.
+
+Julien Durand
+Durand Plomberie Chauffage
+01 23 45 67 89"
+DEM-018,Julie Fontaine,julie.fontaine@example.com,06 00 00 00 18,69006 Lyon,autre,,,a_completer,description des travaux vide,non,,

@@ -1,0 +1,18 @@
+[
+  {
+    "reponses_lues": 12,
+    "intentions": {
+      "accepte": 2,
+      "a_rappeler": 3,
+      "refus": 2,
+      "desinscription": 2,
+      "autre": 2,
+      "absence_auto": 1
+    },
+    "relances_arretees": 10,
+    "a_rappeler": 6,
+    "non_rattachees": 1,
+    "sujet_alerte": "Reponses a vos devis : 6 client(s) a rappeler",
+    "texte_alerte": "Bonjour Julien Durand,\n\nReponses recues : 12\nRelances arretees grace a une reponse : 10\n\nA RAPPELER (6) :\n- D-2026-0107 | Claire Fontaine | Bonjour, merci pour votre message. C'est d'accord pour le devis, quand pouvez-vous intervenir ? | accord du client : relances arretees, a rappeler pour planifier\n- D-2026-0108 | Nadia Dupont | Bonjour, pouvez-vous me rappeler demain matin ? J'ai une question sur le prix. | le client a repondu : relances arretees, a lire et rappeler\n- D-2026-0111 | Ines Dupont | Bonjour, le projet est toujours d'actualite, pouvez-vous repasser pour mettre le devis a jour ? | le client a repondu : relances arretees, a lire et rappeler\n- D-2026-0112 | Karim Chevalier | Merci, je regarde et je reviens vers vous la semaine prochaine. | le client a repondu : relances arretees, a lire et rappeler\n- D-2026-0116 | Julien Bonnet | ok | le client a repondu : relances arretees, a lire et rappeler\n- D-2026-0118 | Marie Mercier | Parfait pour moi, je vous renvoie le devis signe ce soir. | accord du client : relances arretees, a rappeler pour planifier\n\nNON RATTACHEES A UN DEVIS (1) :\n- ? | Emma Chevalier | Bonjour, oui je suis interessee. | expediteur non rattache a un devis : a lire a la main\n\nNOVARYS - suivi des reponses aux devis"
+  }
+]
